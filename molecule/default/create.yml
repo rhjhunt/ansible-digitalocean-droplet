@@ -1,34 +1,29 @@
 ---
 - name: Create
   hosts: localhost
+  no_log: "{{ molecule_no_log }}"
   connection: local
   gather_facts: false
-  no_log: "{{ molecule_no_log }}"
   tasks:
     # Developer must implement.
-
     # Developer must map instance config.
     # Mandatory configuration for Molecule to function.
 
     - name: Populate instance config dict
-      set_fact:
-        instance_conf_dict: {
-          'instance': "{{ }}",
-          'address': "{{ }}",
-          'user': "{{ }}",
-          'port': "{{ }}",
-          'identity_file': "{{ }}", }
-      with_items: "{{ server.results }}"
-      register: instance_config_dict
+      ansible.builtin.set_fact:
+        instance_conf_dict: { instance: "{{ }}", address: "{{ }}", user: "{{ }}", port: "{{ }}", identity_file: "{{ }}" }
       when: server.changed | bool
+      loop: "{{ server.results }}"
+      register: instance_config_dict
 
     - name: Convert instance config dict to a list
-      set_fact:
+      ansible.builtin.set_fact:
         instance_conf: "{{ instance_config_dict.results | map(attribute='ansible_facts.instance_conf_dict') | list }}"
       when: server.changed | bool
 
     - name: Dump instance config
-      copy:
+      ansible.builtin.copy:
         content: "{{ instance_conf | to_json | from_json | molecule_to_yaml | molecule_header }}"
         dest: "{{ molecule_instance_config }}"
+        mode: "0644"
       when: server.changed | bool

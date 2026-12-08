@@ -1,20 +1,20 @@
 ---
 - name: Destroy
   hosts: localhost
+  no_log: "{{ molecule_no_log }}"
   connection: local
   gather_facts: false
-  no_log: "{{ molecule_no_log }}"
   tasks:
     # Developer must implement.
-
     # Mandatory configuration for Molecule to function.
 
     - name: Populate instance config
-      set_fact:
+      ansible.builtin.set_fact:
         instance_conf: {}
 
     - name: Dump instance config
-      copy:
+      ansible.builtin.copy:
         content: "{{ instance_conf | to_json | from_json | molecule_to_yaml | molecule_header }}"
         dest: "{{ molecule_instance_config }}"
+        mode: "0644"
       when: server.changed | bool
